@@ -1,0 +1,26 @@
+name: Cartoon factory prototype
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-core
+      - run: pip install Pillow
+      - run: python render.py
+      - run: ffmpeg -y -i cartoon_sample.mp4 -vf 'scale=1080:608,pad=1080:1920:0:656:color=black,setsar=1' -c:v libx264 -c:a aac cartoon_vertical.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cartoon-videos
+          path: |
+            cartoon_sample.mp4
+            cartoon_vertical.mp4
+            cartoon_preview.png
+          retention-days: 7
